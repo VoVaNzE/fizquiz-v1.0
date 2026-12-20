@@ -1,0 +1,341 @@
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Дизайн-система FizQuiz.
+
+  Идея: физика как «заряд», а не пыльный учебник. Электрично-синий primary,
+  тёмно-синие чернила, фон-миллиметровка в шапках разделов. Семантические
+  цвета (верно/неверно, серия, достижения) держим отдельно от бренда.
+
+  Имена переменных совместимы с shadcn/ui — компоненты в components/ui это
+  используют «как есть».
+*/
+
+:root {
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --font-size: 16px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Поверхности */
+  --background: #ffffff;
+  --surface: #f3f6fc;            /* фон страницы под карточками */
+  --foreground: #101a30;         /* тёмно-синие «чернила» */
+  --card: #ffffff;
+  --card-foreground: #101a30;
+  --popover: #ffffff;
+  --popover-foreground: #101a30;
+
+  /* Бренд */
+  --primary: #2b53f5;            /* электрический синий */
+  --primary-foreground: #ffffff;
+  --secondary: #eaeefb;
+  --secondary-foreground: #24346e;
+  --muted: #eef2f8;
+  --muted-foreground: #5a6b88;
+  --accent: #e7ecfd;
+  --accent-foreground: #24346e;
+
+  /* Семантика */
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --success: #16a34a;
+  --warning: #d97706;
+  --streak: #f97316;            /* «огонёк» серии */
+  --achievement: #7c3aed;       /* достижения */
+
+  --border: #e2e8f2;
+  --input: transparent;
+  --input-background: #f3f6fc;
+  --switch-background: #c7cfdd;
+  --ring: #2b53f5;
+
+  --chart-1: #2b53f5;
+  --chart-2: #16a34a;
+  --chart-3: #f97316;
+  --chart-4: #7c3aed;
+  --chart-5: #0891b2;
+
+  --radius: 0.75rem;
+
+  --sidebar: #f7f9fd;
+  --sidebar-foreground: #101a30;
+  --sidebar-primary: #2b53f5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef2f8;
+  --sidebar-accent-foreground: #24346e;
+  --sidebar-border: #e2e8f2;
+  --sidebar-ring: #2b53f5;
+
+  /* Сетка «миллиметровки» для шапок разделов */
+  --grid-line: rgba(255, 255, 255, 0.14);
+}
+
+.dark {
+  --background: #0b1120;
+  --surface: #070c17;
+  --foreground: #e7ecf6;
+  --card: #121b2e;
+  --card-foreground: #e7ecf6;
+  --popover: #121b2e;
+  --popover-foreground: #e7ecf6;
+
+  --primary: #5b82ff;
+  --primary-foreground: #0b1120;
+  --secondary: #1a2440;
+  --secondary-foreground: #c7d3f7;
+  --muted: #17203a;
+  --muted-foreground: #93a1bd;
+  --accent: #1a2440;
+  --accent-foreground: #c7d3f7;
+
+  --destructive: #fb5c7d;
+  --destructive-foreground: #0b1120;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --streak: #fb923c;
+  --achievement: #a78bfa;
+
+  --border: #223049;
+  --input: #17203a;
+  --input-background: #17203a;
+  --switch-background: #33415c;
+  --ring: #5b82ff;
+
+  --chart-1: #5b82ff;
+  --chart-2: #4ade80;
+  --chart-3: #fb923c;
+  --chart-4: #a78bfa;
+  --chart-5: #22d3ee;
+
+  --sidebar: #0f1728;
+  --sidebar-foreground: #e7ecf6;
+  --sidebar-primary: #5b82ff;
+  --sidebar-primary-foreground: #0b1120;
+  --sidebar-accent: #17203a;
+  --sidebar-accent-foreground: #c7d3f7;
+  --sidebar-border: #223049;
+  --sidebar-ring: #5b82ff;
+
+  --grid-line: rgba(255, 255, 255, 0.08);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-streak: var(--streak);
+  --color-achievement: var(--achievement);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    font-size: var(--font-size);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-surface text-foreground;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv05", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Заголовки — дисплейным гротеском, плотнее по трекингу */
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  /* Базовая типографика для «голых» тегов. Лежит в @layer base, поэтому
+     любые утилиты Tailwind (text-sm, text-3xl…) перебивают её без !important. */
+  h1 { font-size: clamp(1.9rem, 1.4rem + 2.2vw, 2.9rem); }
+  h2 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem); }
+  h3 { font-size: 1.25rem; }
+  h4 { font-size: 1.05rem; }
+
+  p { line-height: 1.6; }
+
+  label {
+    font-size: 0.95rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  button { font-family: inherit; }
+
+  input, textarea, select { font-family: inherit; }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Крупные числа: рейтинг, счёт, серия — дисплейный гротеск + табличные цифры */
+  .stat-num {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  /* Надзаголовок раздела: короткая черта + разрядка. Кодирует «что это за блок». */
+  .eyebrow {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 2px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+  .eyebrow--on-brand { color: rgba(255, 255, 255, 0.75); }
+
+  /* Фон-миллиметровка для шапок разделов: тонкая сетка поверх заливки primary. */
+  .hero-band {
+    position: relative;
+    isolation: isolate;
+    background:
+      linear-gradient(180deg, color-mix(in oklab, var(--primary) 94%, #000) 0%, var(--primary) 100%);
+    color: #fff;
+  }
+  .hero-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 20%, transparent 100%);
+  }
+
+  /* Тонкая «зарядовая» линия под липкой шапкой */
+  .charge-rule {
+    background: linear-gradient(90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--primary) 60%, transparent) 20%,
+      var(--primary) 50%,
+      color-mix(in oklab, var(--primary) 60%, transparent) 80%,
+      transparent 100%);
+  }
+
+  /* ───────── Стартовая анимация главной ─────────
+     Текст «выезжает» лесенкой, а справа собирается «атом»: орбиты
+     электронов + молния-ядро (тот же знак, что и в логотипе). */
+
+  @keyframes fq-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fq-orbit-in {
+    from { opacity: 0; transform: scale(0.82) rotate(-12deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  @keyframes fq-bolt-in {
+    0%   { opacity: 0; transform: scale(0.4); }
+    55%  { opacity: 1; transform: scale(1.12); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes fq-travel {
+    to { offset-distance: 100%; }
+  }
+  @keyframes fq-pulse {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50%      { opacity: 0.9;  transform: scale(1.06); }
+  }
+
+  /* лесенка появления для прямых детей hero-блока */
+  .intro-stagger > * {
+    animation: fq-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .intro-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+  .intro-stagger > *:nth-child(2) { animation-delay: 0.16s; }
+  .intro-stagger > *:nth-child(3) { animation-delay: 0.27s; }
+  .intro-stagger > *:nth-child(4) { animation-delay: 0.38s; }
+  .intro-stagger > *:nth-child(5) { animation-delay: 0.49s; }
+
+  .fq-atom            { animation: fq-orbit-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+  .fq-atom__glow      { animation: fq-pulse 4s ease-in-out 1s infinite; transform-origin: 120px 120px; }
+  .fq-atom__bolt      { animation: fq-bolt-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s both; transform-origin: 120px 120px; }
+  .fq-atom__electron  {
+    offset-path: path("M 24 120 A 96 40 0 1 1 216 120 A 96 40 0 1 1 24 120");
+    offset-rotate: 0deg;
+    animation: fq-travel 7s linear infinite;
+  }
+  .fq-atom__electron--2 { animation-duration: 5.5s; animation-delay: -2s; }
+  .fq-atom__electron--3 { animation-duration: 9s;   animation-delay: -6s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

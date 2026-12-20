@@ -1,0 +1,67 @@
+=== robots.txt ===
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Mon, 07 Sep 2026 17:00:53 GMT
+Content-Type: text/html
+Content-Length: 1114
+Connection: keep-alive
+Vary: Accept-Encoding
+Last-Modified: Sat, 05 Sep 2026 12:50:30 GMT
+ETag: "45a-65abbd47859c3"
+Accept-Ranges: bytes
+
+
+  <!DOCTYPE html>
+  <html lang="en">
+    <head>
+      
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+=== sitemap.xml ===
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Mon, 07 Sep 2026 17:00:53 GMT
+Content-Type: text/html
+Content-Length: 1114
+Connection: keep-alive
+Vary: Accept-Encoding
+Last-Modified: Sat, 05 Sep 2026 12:50:30 GMT
+ETag: "45a-65abbd47859c3"
+Accept-Ranges: bytes
+
+
+  <!DOCTYPE html>
+
+=== full response headers / ===
+HTTP/1.1 200 Connection established
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Mon, 07 Sep 2026 17:00:54 GMT
+Content-Type: text/html
+Content-Length: 1114
+Connection: keep-alive
+Vary: Accept-Encoding
+Last-Modified: Sat, 05 Sep 2026 12:50:30 GMT
+ETag: "45a-65abbd47859c3"
+Accept-Ranges: bytes
+
+
+=== HTTP->HTTPS redirect ===
+HTTP/1.1 302 Found
+Location: https://fizquiz.ru/
+=== www redirect ===
+HTTP/1.1 200 Connection established
+HTTP/1.1 200 OK
+Server: nginx
+=== deep route (SPA fallback check) /subjects/3 ===
+code=200 type=text/html size=1114
+<title>FizQuiz — физика в формате квиза, подготовка к ОГЭ</title>
+noindex
+=== 404 behavior /nonexistent-xyz ===
+code=200 type=text/html

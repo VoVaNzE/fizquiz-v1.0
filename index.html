@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>FizQuiz — подготовка к ОГЭ по физике: теория, задания ФИПИ, тренажёр</title>
+    <meta
+      name="description"
+      content="FizQuiz — бесплатная платформа для подготовки к ОГЭ по физике: теория по всем темам, задания из открытого банка ФИПИ с ответами, тренажёр с автопроверкой и дуэли 1×1."
+    />
+    <link rel="canonical" href="https://fizquiz.ru/" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <meta name="theme-color" content="#2b53f5" />
+
+    <!-- Open Graph / Twitter — базовые значения, per-route переопределяются в useSeo() -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FizQuiz" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="FizQuiz — подготовка к ОГЭ по физике" />
+    <meta
+      property="og:description"
+      content="Теория по темам, задания ФИПИ с ответами, тренажёр с автопроверкой и дуэли 1×1."
+    />
+    <meta property="og:url" content="https://fizquiz.ru/" />
+    <meta property="og:image" content="https://fizquiz.ru/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FizQuiz — подготовка к ОГЭ по физике" />
+    <meta
+      name="twitter:description"
+      content="Теория по темам, задания ФИПИ с ответами, тренажёр с автопроверкой и дуэли 1×1."
+    />
+    <meta name="twitter:image" content="https://fizquiz.ru/og-image.png" />
+
+    <!-- Шрифты: preconnect + прямой <link> в <head> (быстрее, чем @import в CSS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://fizquiz.ru/#organization",
+            "name": "FizQuiz",
+            "url": "https://fizquiz.ru/",
+            "logo": "https://fizquiz.ru/favicon.svg",
+            "description": "Платформа для подготовки к ОГЭ по физике: теория, задания из открытого банка ФИПИ, тренажёр с автопроверкой и дуэли 1×1.",
+            "areaServed": "RU",
+            "knowsLanguage": "ru"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://fizquiz.ru/#website",
+            "url": "https://fizquiz.ru/",
+            "name": "FizQuiz",
+            "inLanguage": "ru",
+            "publisher": { "@id": "https://fizquiz.ru/#organization" }
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      #root {
+        height: 100%;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

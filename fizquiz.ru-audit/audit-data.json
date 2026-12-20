@@ -1,0 +1,331 @@
+{
+  "summary": {
+    "health_score": 28,
+    "business_type": "EdTech / exam-prep platform (ОГЭ physics, ru market — Yandex-first)",
+    "audit_date": "2026-09-07",
+    "pages_analyzed": ["/", "/subjects/3", "/subjects/3/topics/1", "robots.txt", "sitemap.xml", "llms.txt", "http://", "https://www"],
+    "top_findings": [
+      "Entire site is <meta name=\"robots\" content=\"noindex, nofollow\"> — every route is blocked from all search engines. Nothing can rank until this is removed.",
+      "Client-rendered SPA with no SSR/prerender and a single 888 KB JS bundle — crawlers (esp. Yandex) and AI engines see an empty 1.1 KB shell; real content only appears after ~2.9 s of JS.",
+      "No robots.txt and no sitemap.xml (both URLs soft-return the SPA shell with HTTP 200).",
+      "One shared <title> and one shared meta description across every route; no <link rel=canonical> anywhere; <html lang=\"en\"> on 100% Russian content.",
+      "Zero structured data (no Organization / WebSite / Course / Quiz / BreadcrumbList) and zero Open Graph / Twitter Card tags — bad entity understanding and broken link previews in Telegram/VK where students share it."
+    ],
+    "quick_wins": [
+      "Remove the sitewide noindex,nofollow meta (or scope it to /login, /register, /profile only).",
+      "Add /robots.txt and /sitemap.xml served as real files (not via SPA fallback).",
+      "Set <html lang=\"ru\"> in index.html.",
+      "Add Open Graph + Twitter Card tags and a 1200×630 OG image to index.html.",
+      "Add per-route <title> and meta description via react-helmet / document.title in each route component.",
+      "Add Organization + WebSite JSON-LD to index.html; EducationalOrganization is a good fit.",
+      "Make HTTP→HTTPS a 301 (currently 302) and redirect www → apex.",
+      "Serve a real 404 (return index.html with HTTP 404 + noindex for unknown routes) instead of soft 200."
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 18,
+      "what_works": [
+        "Valid HTTPS with a working certificate; HTTP is redirected to HTTPS.",
+        "gzip compression active on HTML and hashed assets (Vary: Accept-Encoding present).",
+        "Static assets use content-hashed filenames with long, immutable cache headers (max-age ~45 days).",
+        "Responsive layout, correct viewport meta, no horizontal scroll, touch targets pass on mobile.",
+        "SPA deep-link fallback works (any path serves index.html) so client-side routing does not 404 for users."
+      ],
+      "findings": [
+        {
+          "title": "Sitewide noindex, nofollow blocks the entire site from search",
+          "severity": "Critical",
+          "description": "index.html contains <meta name=\"robots\" content=\"noindex, nofollow\">. It is present on the homepage and on every route (verified on /, /subjects/3, /subjects/3/topics/1). This tells Google, Yandex, Bing and AI crawlers to drop every page and follow no links. The site currently cannot appear in any search result. This looks like a leftover from the original Figma Make export template.",
+          "recommendation": "If the site is meant to be found: delete the robots meta from index.html entirely, or replace it with a route-aware rule that only noindexes utility pages (/login, /register, /profile, /profile/*, /duel/*). Redeploy, then request indexing in Yandex.Webmaster and Google Search Console. If the noindex is intentional (private beta), ignore the rest of this audit until launch."
+        },
+        {
+          "title": "No robots.txt",
+          "severity": "High",
+          "description": "https://fizquiz.ru/robots.txt returns HTTP 200 but the body is the SPA HTML shell (Content-Type text/html), not a robots file. Crawlers get no crawl directives and no sitemap pointer.",
+          "recommendation": "Add a real /robots.txt as a static file in the web root (served before the SPA catch-all). Minimum: User-agent: * / Allow: / / Sitemap: https://fizquiz.ru/sitemap.xml . Add Host: fizquiz.ru for Yandex. Disallow /profile/ and /duel/ if you do not want those crawled."
+        },
+        {
+          "title": "No XML sitemap",
+          "severity": "High",
+          "description": "https://fizquiz.ru/sitemap.xml soft-returns the SPA shell. There is no sitemap listing the homepage, the topics index, or the 9 topic pages, so search engines have no canonical list of URLs to crawl for a JS site where link discovery is already weak.",
+          "recommendation": "Generate a static sitemap.xml listing: / , /subjects/3 , and /subjects/3/topics/1..9 , plus /leaderboard if you want it indexed. Regenerate on deploy. Submit in Yandex.Webmaster and GSC."
+        },
+        {
+          "title": "Client-side rendering only — no SSR or prerendering",
+          "severity": "High",
+          "description": "is_spa = true. Raw HTML is a 1114-byte shell (title/meta/root div/script) with no <noscript> and no body content. Meaningful content and headings appear only after the 888 KB bundle executes (~2.9 s in the lab renderer). Googlebot renders JS but queues it and can miss content; Yandex — the primary engine for a Russian ОГЭ audience — renders JS far less reliably; ChatGPT/Perplexity/Claude web crawlers do not execute JS at all and will index an empty page.",
+          "recommendation": "Add prerendering for the public, indexable routes (/, topics index, 9 topic pages). Options, cheapest first: (1) vite-plugin-prerender / react-snap / prerender.io to emit static HTML per route at build time; (2) migrate the public marketing + topic pages to a framework with SSR/SSG (Next.js, Astro, Remix) while keeping the app (duels/practice/profile) as a client island. Prerendered HTML must contain the real H1, body copy and per-page meta."
+        },
+        {
+          "title": "Soft 404 — unknown URLs return HTTP 200",
+          "severity": "Medium",
+          "description": "https://fizquiz.ru/this-page-does-not-exist returns HTTP 200 with the SPA shell. Search engines treat large numbers of soft-404s as a quality/crawl-budget problem and may index junk URLs.",
+          "recommendation": "Configure the host so unknown paths return HTTP 404 (still serving the SPA shell so the client can show a friendly 404 screen) or a 410. Keep known client routes on 200."
+        },
+        {
+          "title": "HTTP→HTTPS uses 302, www not redirected",
+          "severity": "Low",
+          "description": "http://fizquiz.ru/ returns 302 Found (temporary) to the https URL; a 301 passes signals more cleanly. https://www.fizquiz.ru/ returns 200 with no redirect to the apex, creating a duplicate hostname (currently masked by the sitewide noindex).",
+          "recommendation": "Make the HTTP→HTTPS redirect a 301. Add a 301 from www.fizquiz.ru to https://fizquiz.ru (or vice-versa — pick one canonical host and enforce it)."
+        },
+        {
+          "title": "No security / hardening response headers",
+          "severity": "Medium",
+          "description": "Responses carry no Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options / frame-ancestors, Referrer-Policy, or Permissions-Policy. Not a direct ranking factor but HSTS is a trust/UX signal and the others reduce clickjacking / MIME-sniffing risk on a site that handles student logins.",
+          "recommendation": "Add on the frontend host: Strict-Transport-Security: max-age=31536000; includeSubDomains; preload , X-Content-Type-Options: nosniff , Referrer-Policy: strict-origin-when-cross-origin , X-Frame-Options: SAMEORIGIN (or a CSP frame-ancestors 'self')."
+        },
+        {
+          "title": "Single monolithic JS bundle, no code splitting",
+          "severity": "Medium",
+          "description": "The homepage loads one chunk, index-*.js at 888 KB uncompressed (~260 KB gzip), plus one CSS chunk, before anything renders. react-pdf, recharts, MUI icons, dnd, embla, motion etc. are all in the initial bundle even though most routes never use them.",
+          "recommendation": "Route-level React.lazy() + Suspense for DuelRoom, TopicDetail (react-pdf), LeaderboardPage (recharts), ProfilePage. Drop unused deps (react-slick, react-responsive-masonry, @mui/material if only icons are used → swap for lucide). Target < 150 KB gzip for the initial route."
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 32,
+      "what_works": [
+        "Homepage <title> is descriptive and keyword-relevant: 'FizQuiz — физика в формате квиза, подготовка к ОГЭ' (58 chars).",
+        "Homepage meta description is present, unique and compelling (~150 chars, mentions теория / занятия / дуэли).",
+        "Each rendered route has exactly one <h1> and a sane heading outline (h1 → h2 → h3), e.g. topic page h1 = 'Кинематика'.",
+        "URLs are clean, lowercase, hyphen-free path segments; no query-string junk.",
+        "theme-color and apple-touch-icon are set; favicon.svg is present."
+      ],
+      "findings": [
+        {
+          "title": "One shared <title> across every route",
+          "severity": "Critical",
+          "description": "Every route serves the homepage title 'FizQuiz — физика в формате квиза, подготовка к ОГЭ' verbatim. The Кинематика topic page (h1 'Кинематика', ~50 KB of question text) has the same title as the homepage and the login page. Title is the single strongest on-page signal; with it duplicated the topic pages could never win topic queries even if indexable.",
+          "recommendation": "Set document.title per route. Homepage: keep. Topic index: 'Все темы ОГЭ по физике — теория и задания ФИПИ | FizQuiz'. Topic page: '{Тема} — теория и {N} заданий ОГЭ по физике (ФИПИ) | FizQuiz', e.g. 'Кинематика — теория и 151 задание ОГЭ по физике (ФИПИ) | FizQuiz'. Use react-helmet-async or a small useDocumentHead hook; must also be baked into the prerendered HTML."
+        },
+        {
+          "title": "Meta description duplicated on every route",
+          "severity": "High",
+          "description": "The homepage meta description is repeated on all routes; topic pages have no description of their own content (theory + N FIPI tasks + practice mode).",
+          "recommendation": "Per-route meta description. Topic page example: 'Кинематика для ОГЭ по физике: краткая теория, 151 задание из открытого банка ФИПИ с ответами, тренажёр с автопроверкой и выгрузка заданий в Word.'"
+        },
+        {
+          "title": "<html lang=\"en\"> on Russian content",
+          "severity": "High",
+          "description": "index.html declares lang=\"en\" but 100% of content is Russian. Misleads language detection, hreflang logic, screen readers, and 'translate this page' prompts.",
+          "recommendation": "Change to <html lang=\"ru\"> in index.html. One-line fix."
+        },
+        {
+          "title": "No Open Graph or Twitter Card tags",
+          "severity": "High",
+          "description": "Zero og:* and zero twitter:* tags. When a student shares fizquiz.ru or a topic link in Telegram, VK or WhatsApp (the main distribution channel for this kind of product), the preview shows a bare URL with no title, description or image — a big CTR / virality loss and it is free to fix.",
+          "recommendation": "Add to index.html: og:type=website, og:site_name=FizQuiz, og:locale=ru_RU, og:title, og:description, og:url, og:image (1200×630 PNG/JPG, < 300 KB), plus twitter:card=summary_large_image and twitter:title/description/image. Make og:title/description/url per-route in the prerender step."
+        },
+        {
+          "title": "No <link rel=\"canonical\">",
+          "severity": "High",
+          "description": "No canonical tag anywhere. With www serving 200, soft-404s returning 200, and a JS router, there is no self-referencing canonical to consolidate signals or protect against parameterized/duplicate URLs.",
+          "recommendation": "Add a self-referencing canonical to every prerendered route: <link rel=\"canonical\" href=\"https://fizquiz.ru{path}\">."
+        },
+        {
+          "title": "Thin, generic internal linking",
+          "severity": "Medium",
+          "description": "Navigation links (Темы, Дуэли, Лидеры) exist but there is no contextual cross-linking between topic pages, no breadcrumb trail in the DOM, and the homepage 'features' cards link mostly to /subjects/3 rather than to specific topic content. A crawler that does execute JS still finds a shallow graph.",
+          "recommendation": "Add a visible breadcrumb (Главная → Темы → Кинематика) with BreadcrumbList JSON-LD. On each topic page add a 'Другие темы ОГЭ' block linking the other 8 topics with descriptive anchors. Link homepage feature cards to the relevant deep pages."
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 38,
+      "what_works": [
+        "Clear, honest value proposition and audience ('сделан для девятиклассников, которые готовятся к ОГЭ по физике').",
+        "Topic pages carry real substance: 151 questions per topic sourced from the official ФИПИ open bank, with answers and an autocheck trainer — genuine, hard-to-replicate content.",
+        "Copy is in natural Russian, task-focused, no keyword stuffing.",
+        "Product features map to real student intent (theory, practice with instant check, spaced streaks, competitive duels)."
+      ],
+      "findings": [
+        {
+          "title": "Theory lives in PDFs, not HTML",
+          "severity": "High",
+          "description": "Each topic's theory is a downloadable PDF (kinematics-*.pdf … optics-*.pdf, ~0.3–1.6 MB each) embedded via react-pdf. Search engines index PDF text weakly, cannot rank it well for 'теория {тема} ОГЭ' queries, and users on mobile get a heavy download. The single richest informational asset on the site is nearly invisible.",
+          "recommendation": "Convert the theory PDFs to real HTML sections on each topic page (headings, formulas as MathML/KaTeX, images with alt text). Keep the PDF as an optional 'скачать конспект' download. This alone turns 9 thin pages into 9 genuine ranking pages for high-intent seasonal queries."
+        },
+        {
+          "title": "Homepage is thin (~150 words of body copy)",
+          "severity": "Medium",
+          "description": "Rendered homepage body text is roughly 150 words across the hero, a 7-item feature grid, and a short 'О платформе' block. Enough to explain the product, not enough to rank for anything competitive.",
+          "recommendation": "Expand the homepage or (better) build a dedicated /подготовка-к-огэ-по-физике pillar page: what's on the ОГЭ physics exam in 2026, structure, how to prepare, how FizQuiz maps to each part, FAQ (as plain HTML, not FAQPage schema — Google retired FAQ rich results in May 2026). 800–1200 words."
+        },
+        {
+          "title": "No E-E-A-T / trust signals",
+          "severity": "Medium",
+          "description": "No 'About' page, no author/teacher bylines, no organization details, no contact, no 'источник заданий: открытый банк ФИПИ' attribution page, no privacy policy / terms (the site takes registrations). For an education YMYL-adjacent topic, Google and Yandex both weight who-is-behind-this.",
+          "recommendation": "Add: /о-проекте (who built it, why, how tasks are selected, that answers are from ФИПИ or AI-generated-and-flagged), /контакты, /политика-конфиденциальности, /условия. Link them in the footer. Add Organization schema with foundingDate, sameAs (VK / Telegram channel)."
+        },
+        {
+          "title": "No informational content targeting search demand",
+          "severity": "High",
+          "description": "ОГЭ physics has large, predictable seasonal search volume on Yandex and Google: 'формулы для ОГЭ по физике', 'разбор задания N ОГЭ физика', 'как решать задачи на движение ОГЭ', 'ОГЭ физика 2026 изменения', per-topic theory queries. The site has zero content aimed at these — it only has app screens.",
+          "recommendation": "Add a /справочник or /блог section: one guide per ОГЭ physics topic + a formulas cheat-sheet + 'разбор варианта' posts. Each guide links to the matching topic practice page (converts informational traffic into product usage). This is the main growth lever once indexing is unblocked."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 0,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "No structured data at all",
+          "severity": "High",
+          "description": "structured_data.block_count = 0 on every page checked. No Organization, no WebSite (with SearchAction), no EducationalOrganization, no Course / LearningResource for topics, no BreadcrumbList, no Quiz/Practice.",
+          "recommendation": "Add JSON-LD: (1) Organization + WebSite on all pages via index.html; (2) EducationalOrganization or Course per topic page ('Course' with name, description, provider, about, educationalLevel 'ОГЭ / 9 класс', inLanguage ru); (3) BreadcrumbList per deep page; (4) optionally LearningResource for the practice trainer. Validate with the Rich Results Test and Schema.org validator. Do NOT add FAQPage (no SERP feature since May 2026) or HowTo (deprecated 2023)."
+        }
+      ]
+    },
+    {
+      "name": "Performance (Core Web Vitals)",
+      "score": 34,
+      "what_works": [
+        "No layout shift observed in the lab render (fixed hero, no late-loading banners) — CLS likely fine.",
+        "Interactions are lightweight (buttons, canvas scratchpad, local state) — INP likely within budget once the bundle is parsed.",
+        "Assets are gzip-compressed, content-hashed and long-cached."
+      ],
+      "findings": [
+        {
+          "title": "Field data unavailable",
+          "severity": "Info",
+          "description": "PageSpeed Insights hit its shared-key rate limit and CrUX needs a Google API key (not configured on this machine), so no real-user LCP/INP/CLS. All performance notes below are lab/structural estimates.",
+          "recommendation": "Connect a Google API key (PSI + CrUX) or open Yandex.Metrica's Web Vitals report to get field data. Re-run /seo google after credentials are set."
+        },
+        {
+          "title": "LCP is gated behind full JS execution",
+          "severity": "High",
+          "description": "Because the page is 100% client-rendered, the LCP element (hero H1 text) cannot paint until the 888 KB / ~260 KB-gzip bundle downloads, parses and React hydrates — ~2.9 s in the lab renderer on a fast connection. On a mid-range Android over mobile data this comfortably exceeds the 2.5 s 'good' LCP threshold.",
+          "recommendation": "Prerender the public routes (see Technical) so the H1 and hero copy are in the initial HTML — that makes LCP a text paint at ~FCP. Combine with code-splitting to cut the parse cost. Preload the main JS/CSS and the font."
+        },
+        {
+          "title": "Render-blocking font + no font-display strategy",
+          "severity": "Medium",
+          "description": "Space Grotesk + Inter are loaded from Google Fonts via @import inside the CSS bundle (fonts.css → @import url(fonts.googleapis.com...)). @import inside CSS is render-blocking and serialized after the CSS downloads; there is no <link rel=preconnect> to fonts.gstatic.com and no explicit font-display.",
+          "recommendation": "Move fonts to <link rel=preconnect> + <link rel=stylesheet> in index.html <head> (or self-host via @fontsource), add &display=swap, and preload the one or two woff2 files actually used above the fold."
+        },
+        {
+          "title": "Heavy libraries in the critical path",
+          "severity": "Medium",
+          "description": "recharts, react-pdf + pdfjs worker, @mui/material, react-dnd, embla, motion, canvas-confetti are bundled into the initial chunk. Most users hitting the homepage never trigger any of them.",
+          "recommendation": "Lazy-load per route as in the Technical code-splitting item; move the pdf.js worker to a dynamic import triggered only on the topic page."
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness (GEO)",
+      "score": 12,
+      "what_works": [
+        "Content, once rendered, is well-structured (clear H1/H2/H3, plain-language explanation of the product and the exam)."
+      ],
+      "findings": [
+        {
+          "title": "noindex + JS-only rendering makes the site uncitable by AI engines",
+          "severity": "High",
+          "description": "Google AI Overviews will not cite noindexed pages. ChatGPT (OAI-SearchBot), Perplexity (PerplexityBot) and Claude (ClaudeBot) crawlers do not execute JavaScript — they fetch the 1.1 KB shell and get title + meta only, no body. There is nothing for an LLM to quote about FizQuiz, the ОГЭ physics topics, or the ФИПИ task bank.",
+          "recommendation": "Same fix as Technical: remove noindex, prerender public routes so answer engines get real HTML. Then add self-contained, quotable passages (definition-style sentences, short lists) to the topic and pillar pages."
+        },
+        {
+          "title": "No llms.txt (optional)",
+          "severity": "Low",
+          "description": "https://fizquiz.ru/llms.txt soft-returns the SPA shell. llms.txt is ignored by Google and is not a ranking factor, but some agent tooling reads it.",
+          "recommendation": "Low priority. If added, serve a real static /llms.txt summarising what FizQuiz is, the 9 topics, and linking the key pages. Skip if time-constrained."
+        },
+        {
+          "title": "No entity / brand signals",
+          "severity": "Medium",
+          "description": "New domain, no Organization schema, no sameAs links to a VK group or Telegram channel, no mentions elsewhere. AI and classic search have no way to build a 'FizQuiz' entity.",
+          "recommendation": "Create and cross-link official VK and Telegram presences, add Organization sameAs, get the project listed in 1–2 ru education directories / catalogues, and (later) earn a mention from a teacher blog or a school VK page."
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 52,
+      "what_works": [
+        "favicon.svg (crisp, on-brand) plus apple-touch-icon and theme-color are set.",
+        "FIPI task illustrations use <img> with an alt attribute (generic 'Иллюстрация N', but present).",
+        "The design is typographic — no oversized decorative hero image to optimise."
+      ],
+      "findings": [
+        {
+          "title": "No Open Graph / social share image",
+          "severity": "High",
+          "description": "No og:image. Shared links render with no thumbnail. (Duplicate of the OG finding under On-Page — fixing there fixes this.)",
+          "recommendation": "Create one 1200×630 branded OG image (logo + 'Подготовка к ОГЭ по физике' + graph-paper motif). Add a per-topic variant later."
+        },
+        {
+          "title": "Generic alt text on task illustrations",
+          "severity": "Low",
+          "description": "Task images are alt='Иллюстрация 1' etc. — present (good for a11y baseline) but not descriptive.",
+          "recommendation": "Where the task JSON has a caption or the question references the figure, use it: alt='График зависимости координаты от времени для задания по кинематике'. Low effort per image only if automatable from existing data."
+        },
+        {
+          "title": "Theory images are locked inside PDFs",
+          "severity": "Medium",
+          "description": "Diagrams and formula figures in the theory PDFs are not on any HTML page, so they cannot appear in Yandex/Google image search or be used as content.",
+          "recommendation": "Covered by the 'theory as HTML' content fix — extract figures as web images (WebP/AVIF, responsive srcset, descriptive alt) when converting theory to HTML."
+        }
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Unblock indexing (Critical)",
+        "timeframe": "Day 1 — same deploy",
+        "items": [
+          "Remove <meta name=\"robots\" content=\"noindex, nofollow\"> from index.html (or scope it to /login, /register, /profile, /duel/* only). CONFIRM this is desired before shipping.",
+          "Set <html lang=\"ru\"> in index.html.",
+          "Add a real static /robots.txt (Allow: /, Sitemap:, Host: fizquiz.ru).",
+          "Add a real static /sitemap.xml (homepage, /subjects/3, 9 topic pages).",
+          "301 for HTTP→HTTPS; 301 www→apex.",
+          "Return HTTP 404 for unknown paths instead of soft 200.",
+          "Verify the property in Yandex.Webmaster and Google Search Console; submit the sitemap."
+        ]
+      },
+      {
+        "name": "Phase 2: Make the site renderable & on-page-correct",
+        "timeframe": "Week 1–2",
+        "items": [
+          "Add prerendering for /, /subjects/3 and the 9 topic pages (vite-plugin-prerender / react-snap, or move public pages to Astro/Next SSG). Prerendered HTML must contain the real H1, body copy and per-page head tags.",
+          "Per-route <title> and meta description (react-helmet-async or a useDocumentHead hook, baked into prerender).",
+          "Self-referencing <link rel=canonical> per route.",
+          "Open Graph + Twitter Card tags + one 1200×630 OG image.",
+          "Organization + WebSite JSON-LD in index.html; BreadcrumbList + Course JSON-LD on topic pages.",
+          "Route-level code-splitting (React.lazy for DuelRoom, TopicDetail, LeaderboardPage, ProfilePage); drop unused deps; fix font loading (preconnect + display=swap)."
+        ]
+      },
+      {
+        "name": "Phase 3: Content that can actually rank",
+        "timeframe": "Weeks 3–6",
+        "items": [
+          "Convert the 9 theory PDFs to real HTML sections on the topic pages (KaTeX for formulas, WebP figures with alt). Keep PDF as optional download.",
+          "Build a pillar page: /подготовка-к-огэ-по-физике (exam structure 2026, how to prepare, how FizQuiz maps to it, plain-HTML FAQ).",
+          "Add /о-проекте, /контакты, /политика-конфиденциальности, /условия; link in footer (E-E-A-T + registration compliance).",
+          "Add breadcrumb UI + 'другие темы' cross-links on every topic page.",
+          "Start a /справочник: one guide per topic + a formulas cheat-sheet, each linking to its practice page."
+        ]
+      },
+      {
+        "name": "Phase 4: Authority, monitoring & iteration",
+        "timeframe": "Ongoing",
+        "items": [
+          "Create official VK + Telegram; add Organization sameAs; list the project in 1–2 ru education catalogues.",
+          "Connect a Google API key (PSI + CrUX) and Yandex.Metrica; watch Web Vitals field data and indexation coverage weekly.",
+          "Track impressions/clicks in Yandex.Webmaster + GSC for 'огэ физика {тема}' and pillar queries; iterate titles/descriptions on low-CTR pages.",
+          "Re-run /seo audit fizquiz.ru after Phase 2 ships to re-score; capture a /seo drift baseline so future deploys are checked automatically."
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}

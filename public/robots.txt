@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /profile
+Disallow: /profile/
+Disallow: /duel/
+Disallow: /subjects/*/topics/*?
+
+Sitemap: https://fizquiz.ru/sitemap.xml
+Host: fizquiz.ru
