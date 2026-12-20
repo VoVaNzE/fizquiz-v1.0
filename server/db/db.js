@@ -1,11 +1,15 @@
 import Database from "better-sqlite3";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Файл базы данных лежит рядом, в server/db/db.sqlite
-const db = new Database(path.join(__dirname, "db.sqlite"));
+// DB_PATH можно задать, чтобы хранить базу на постоянном томе (Railway Volume).
+const dbPath = process.env.DB_PATH || path.join(__dirname, "db.sqlite");
+fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+const db = new Database(dbPath);
 
 db.pragma("journal_mode = WAL");
 
